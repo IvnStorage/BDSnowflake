@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: lab1
+      POSTGRES_USER: student
+      POSTGRES_PASSWORD: lab1_local
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - "./исходные данные:/csv:ro"
+      - ./01_load_mock_data.sql:/docker-entrypoint-initdb.d/01_load_mock_data.sql:ro
+      - ./02_create_products.sql:/docker-entrypoint-initdb.d/02_create_products.sql:ro
+      - ./03_create_sales.sql:/docker-entrypoint-initdb.d/03_create_sales.sql:ro
+      - ./04_load_model.sql:/docker-entrypoint-initdb.d/04_load_model.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "student", "-d", "lab1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:
